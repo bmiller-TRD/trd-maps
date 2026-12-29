@@ -1,0 +1,13 @@
+# TRD interactive maps: house rules
+- One folder per graphic, named Topic_MM_DD_YY/, with its own index.html. Keep each folder self-contained. Only edit the folder you're working on.
+- Live TRD articles embed a plain iframe: width="100%" height="560" scrolling="yes", in a 910px column (about 358px on phones). Everything must fit in 560px at both widths with no inner scrollbar. Use tabs, pagers or detail panels instead of extra height.
+- The theme follows the reader's OS (prefers-color-scheme). Light and dark must both look right on a white and a dark (#222) page.
+- The graphic carries its own compact headline and subhead. The article adds the lead-in and credit lines.
+- Numbers of 1 million or more read "$21.7 million" or "3.2 million sq. ft." (one decimal, ".0" dropped). Below that, use commas.
+- Use Mapbox GL JS v2.15 or newer from api.mapbox.com. Use only the public pk. token the reporter gives you. Never commit a secret (sk.) token or any other API key.
+- Test every graphic: serve the repo with python3 -m http.server, then use Playwright (import from $HOME/node_modules/playwright/index.mjs) to open _embed-test.html?src=<folder>/ at w=910 and w=358, light and dark. Assert no overflow, no inner scrollbar and no console errors. Never preview from file://.
+- This repo is public. Never commit unpublished stories, embargoed data, source documents or personal information. Commit only the cleaned data file a page loads; keep source files in _raw/. Keep files under 25 MB and images under 2 MB (resize photos to about 2,000 px wide).
+- Geocoding: use the free U.S. Census geocoder (no key): https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=<urlencoded>&benchmark=Public_AR_Current&format=json, or POST a CSV of id,street,city,state,zip (max 10,000 rows) as addressFile to .../geocoder/locations/addressbatch with benchmark=Public_AR_Current. Census points sit on the street, typically 30 to 50 m from the building. List addresses it can't match for the reporter to fix by hand; never guess. Don't use Mapbox's free geocoding for map data; its terms forbid storing results.
+- Pushing to main publishes the site within a few minutes at https://<username>.github.io/trd-maps/<folder>/. Ask the reporter before every push, then check the deploy on the repo's Actions tab and load the live URL.
+- Hand off the plain iframe line: <iframe src="https://<username>.github.io/trd-maps/<folder>/" width="100%" height="560" scrolling="yes"></iframe>
+- Check every number and name against the source data before handing off, the same as any other copy.

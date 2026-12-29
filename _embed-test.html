@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Embed test</title>
+<!-- Usage: _embed-test.html?src=<folder>/&w=910&theme=light|dark
+     theme sets this page's background only. The graphic follows the OS setting. -->
+<style>
+  body { margin: 0; background: #fff; }
+  body.dark { background: #222; }
+  iframe { display: block; margin: 0 auto; border: 0; }
+  p { font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 40px 16px; color: #888; }
+</style>
+</head>
+<body>
+<script>
+  const q = new URLSearchParams(location.search);
+  const src = q.get('src') || '';
+  const w = parseInt(q.get('w'), 10);
+  if (q.get('theme') === 'dark') document.body.classList.add('dark');
+  if (/^[\w-][\w.\/-]*$/.test(src)) {           // folders in this repo only
+    const f = document.createElement('iframe');
+    f.src = src;
+    f.width = w > 0 ? w : 910;
+    f.height = 560;
+    f.setAttribute('scrolling', 'yes');
+    document.body.append(f);
+  } else {
+    const p = document.createElement('p');
+    p.textContent = 'Add a folder to the address, like ?src=hello_map_test/&w=910&theme=light';
+    document.body.append(p);
+  }
+</script>
+</body>
+</html>

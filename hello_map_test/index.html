@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Manhattan landmarks: sample map</title>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.20.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.20.0/mapbox-gl.js"></script>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --ink: #212121; --muted: #616161; --line: #e0e0e0; --accent: #d93831; --card: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #222; --ink: #fafafa; --muted: #bdbdbd; --line: #424242; --accent: #ff5a50; --card: #3a3a3a; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: "Proxima Nova", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 4px 0 10px; }
+  h1 { margin: 0; font-size: 22px; line-height: 1.2; }
+  header p { margin: 3px 0 0; font-size: 15px; line-height: 1.35; color: var(--muted); }
+  #map { flex: 1; min-height: 0; border: 1px solid var(--line); }
+  .mapboxgl-marker { cursor: pointer; }
+  .mapboxgl-popup-content { background: var(--card); border: 1px solid var(--line); color: var(--ink); font: 14px/1.4 "Proxima Nova", system-ui, sans-serif; padding: 12px 30px 12px 14px; }
+  .mapboxgl-popup-content strong { display: block; font-size: 16px; }
+  .mapboxgl-popup-content span { color: var(--muted); }
+  .mapboxgl-popup-close-button { color: var(--ink); font-size: 20px; width: 28px; height: 28px; }
+  .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip { border-top-color: var(--card); }
+  .mapboxgl-popup-anchor-top .mapboxgl-popup-tip { border-bottom-color: var(--card); }
+  .mapboxgl-popup-anchor-left .mapboxgl-popup-tip { border-right-color: var(--card); }
+  .mapboxgl-popup-anchor-right .mapboxgl-popup-tip { border-left-color: var(--card); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Three Manhattan landmarks</h1>
+  <p>Sample map. Select a marker for the address.</p>
+</header>
+<div id="map"></div>
+<script>
+  // Public (pk.) token only
+  mapboxgl.accessToken = 'pk.eyJ1IjoidHJkZGF0YSIsImEiOiJjamc2bTc2YmUxY2F3MnZxZGh2amR2MTY5In0.QlOWqB-yQNrNlXD0KQ9IvQ';
+
+  // Coordinates: NYC GeoSearch, cross-checked with the U.S. Census geocoder
+  const places = [
+    { name: 'Empire State Building', address: '350 Fifth Avenue', at: [-73.985656, 40.748441] },
+    { name: '30 Rockefeller Plaza', address: '30 Rockefeller Plaza', at: [-73.979598, 40.759149] },
+    { name: 'Flatiron Building', address: '175 Fifth Avenue', at: [-73.989688, 40.740979] }
+  ];
+
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const style = () => `mapbox://styles/mapbox/${dark.matches ? 'dark' : 'light'}-v11`;
+  const bounds = new mapboxgl.LngLatBounds();
+  places.forEach(p => bounds.extend(p.at));
+
+  const map = new mapboxgl.Map({
+    container: 'map', style: style(), bounds,
+    fitBoundsOptions: { padding: { top: 70, bottom: 50, left: 50, right: 50 } },
+    cooperativeGestures: true   // lets readers scroll the article past the map
+  });
+  map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
+  dark.addEventListener('change', () => map.setStyle(style()));
+
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  places.forEach(p => {
+    const popup = new mapboxgl.Popup({ maxWidth: '240px', offset: 36 })
+      .setHTML(`<strong>${p.name}</strong><span>${p.address}, Manhattan</span>`);
+    popup.on('open', () => map.easeTo({ center: p.at, offset: [0, 40] }));
+    const m = new mapboxgl.Marker({ color: accent }).setLngLat(p.at).setPopup(popup).addTo(map);
+    m.getElement().setAttribute('aria-label', p.name);
+  });
+</script>
+</body>
+</html>
