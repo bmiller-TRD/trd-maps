@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The price of staying put: Manhattan holdouts</title>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.20.0/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.20.0/mapbox-gl.js"></script>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --ink: #212121; --muted: #616161; --line: #dedede; --hover: #f4f4f4;
+    --paid: #d93831; --fight: #212121; --built: #1e85ff; --on-paid: #fff; --on-fight: #fff; --on-built: #fff; --ring: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #222; --ink: #fafafa; --muted: #bdbdbd; --line: #4a4a4a; --hover: #333;
+    --paid: #ff5a50; --fight: #fafafa; --built: #5aa6ff; --on-paid: #1a1a1a; --on-fight: #1a1a1a; --on-built: #1a1a1a; --ring: #222; } }
+  .paid { --c: var(--paid); --on: var(--on-paid); }
+  .fight { --c: var(--fight); --on: var(--on-fight); }
+  .built { --c: var(--built); --on: var(--on-built); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font-family: "Proxima Nova", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--built); outline-offset: 2px; }
+  header { border-top: 4px solid var(--paid); padding: 8px 0 8px; }
+  h1 { margin: 0; font-size: 22px; line-height: 1.15; }
+  header p { margin: 3px 0 0; font-size: 15px; line-height: 1.3; color: var(--muted); }
+  #tabs { display: flex; gap: 6px; padding: 2px 2px 10px; }
+  #tabs button { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 16px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  #tabs button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  #tabs i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--c); }
+  #tabs button[aria-pressed=true] i { box-shadow: 0 0 0 1.5px var(--bg); }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 300px; gap: 18px; }
+  #map { min-width: 0; min-height: 0; border: 1px solid var(--line); }
+  aside { display: flex; flex-direction: column; min-height: 0; }
+  #card { border-top: 3px solid var(--c); padding-top: 8px; height: 202px; }
+  #top { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+  #kind { font-size: 13px; font-weight: 700; color: var(--muted); }
+  #pager { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #pager button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; font-size: 18px; line-height: 1; color: var(--ink); }
+  #count { min-width: 44px; text-align: center; }
+  h2 { margin: 4px 0 0; font-size: 18px; line-height: 1.2; }
+  #place { font-size: 13px; line-height: 1.3; color: var(--muted); }
+  #figure { margin-top: 6px; font-size: 17px; font-weight: 700; line-height: 1.2; }
+  #note { margin: 3px 0 0; font-size: 14px; line-height: 1.35; }
+  #who { display: flex; justify-content: space-between; gap: 10px; }
+  #face { flex: none; width: 60px; height: 60px; margin-top: 4px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid var(--c); }
+  #credit { margin-top: 3px; font-size: 11px; line-height: 1.25; color: var(--muted); }
+  #credit a { color: inherit; }
+  [hidden] { display: none !important; }
+  #list { list-style: none; margin: auto 0 0; padding: 0; border-top: 1px solid var(--line); }
+  #list button { display: flex; align-items: center; gap: 9px; width: 100%; height: 27px; padding: 0 4px; font-size: 14px; text-align: left; }
+  #list button:hover { background: var(--hover); }
+  #list button[aria-current=true] { font-weight: 700; background: var(--hover); }
+  #list .off, .pin.off .dot { opacity: .25; }
+  .dot { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--c); color: var(--on); font-size: 12px; font-weight: 700; line-height: 1; }
+  .pin .dot { width: 26px; height: 26px; font-size: 13px; border: 2px solid var(--ring); box-shadow: 0 1px 3px rgba(0,0,0,.45); transition: transform .15s; }
+  .pin.on { z-index: 3; }
+  .pin.on .dot { transform: scale(1.35); }
+  .pin.off { pointer-events: none; }
+  @media (max-width: 640px) {
+    h1 { font-size: 20px; }
+    header p { font-size: 14px; }
+    #tabs { gap: 4px; padding-bottom: 8px; }
+    #tabs button { flex: auto; padding: 0 6px; font-size: 13px; }
+    #tabs i { margin-right: 4px; }
+    main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 8px; }
+    #card { height: 182px; padding-top: 5px; }
+    h2 { margin-top: 0; }
+    #figure { margin-top: 3px; font-size: 16px; }
+    #list { display: none; }
+    .pin .dot { width: 23px; height: 23px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>The price of staying put</h1>
+  <p>Manhattan holdouts who got paid, are still fighting or had towers built around them</p>
+</header>
+<div id="tabs" role="group" aria-label="Filter by outcome"></div>
+<main>
+  <div id="map"></div>
+  <aside>
+    <section id="card" aria-live="polite">
+      <div id="top"><span id="kind"></span>
+        <div id="pager"><button id="prev" aria-label="Previous site">‹</button><span id="count"></span><button id="next" aria-label="Next site">›</button></div></div>
+      <div id="who"><div><h2 id="name"></h2><div id="place"></div><div id="figure"></div></div><img id="face" alt="" hidden></div>
+      <p id="note"></p><div id="credit" hidden></div>
+    </section>
+    <ul id="list"></ul>
+  </aside>
+</main>
+<script>
+// Facts: The Real Deal, Dec. 10, 2026. Coordinates: NYC GeoSearch, cross-checked with the U.S. Census geocoder.
+const GROUPS = { all: 'All', paid: 'Got paid', fight: 'Still fighting', built: 'Built around' };
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+fetch('data.json').then(r => r.json()).then(sites => {
+  let group = 'all', cur = 0, map = null;
+  const shown = () => sites.map((s, i) => i).filter(i => group === 'all' || sites[i].group === group);
+
+  sites.forEach((s, i) => {
+    s.row = el('button', s.group, `<span class="dot">${i + 1}</span>${s.name}`);
+    s.row.onclick = () => pick(i);
+    const li = el('li'); li.append(s.row); $('list').append(li);
+    s.pin = el('button', 'pin ' + s.group, `<span class="dot">${i + 1}</span>`);
+    s.pin.onclick = () => pick(i);
+  });
+  for (const g in GROUPS) {
+    const b = el('button', g, (g === 'all' ? '' : '<i></i>') + GROUPS[g]);
+    b.dataset.g = g;
+    b.onclick = () => { group = g; cur = shown()[0]; draw(); fit(true); };
+    $('tabs').append(b);
+  }
+  const step = d => { const v = shown(); pick(v[(v.indexOf(cur) + d + v.length) % v.length]); };
+  $('prev').onclick = () => step(-1);
+  $('next').onclick = () => step(1);
+
+  function pick(i) {
+    if (!shown().includes(i)) group = 'all';
+    cur = i; draw();
+    if (map && !map.getBounds().contains(sites[i].at)) map.easeTo({ center: sites[i].at });
+  }
+  function draw() {
+    const s = sites[cur], v = shown();
+    $('card').className = s.group;
+    $('kind').textContent = GROUPS[s.group];
+    $('count').textContent = `${v.indexOf(cur) + 1} of ${v.length}`;
+    for (const k of ['name', 'place', 'figure', 'note']) $(k).textContent = s[k];
+    // Photo is optional: set person, photo and credit in data.json
+    $('face').hidden = $('credit').hidden = !s.photo;
+    if (s.photo) { $('face').src = s.photo; $('face').alt = s.person; $('credit').innerHTML = `Photo: ${s.credit}`; }
+    sites.forEach((t, i) => {
+      t.row.classList.toggle('off', !v.includes(i)); t.row.setAttribute('aria-current', i === cur);
+      t.pin.classList.toggle('off', !v.includes(i)); t.pin.classList.toggle('on', i === cur);
+    });
+    document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === group));
+  }
+  const bounds = () => shown().reduce((b, i) => b.extend(sites[i].at), new mapboxgl.LngLatBounds());
+  const opts = () => ({ padding: innerWidth > 640 ? { top: 36, bottom: 40, left: 50, right: 50 } : { top: 26, bottom: 32, left: 30, right: 44 }, maxZoom: 14 });
+  const fit = move => map && map.fitBounds(bounds(), { ...opts(), duration: move ? 600 : 0 });
+
+  draw();
+  // The list and detail panel still work if the map can't load
+  if (!window.mapboxgl || !mapboxgl.supported()) { $('map').textContent = 'The map could not load in this browser.'; return; }
+  // Public (pk.) token only
+  mapboxgl.accessToken = 'pk.eyJ1IjoidHJkZGF0YSIsImEiOiJjamc2bTc2YmUxY2F3MnZxZGh2amR2MTY5In0.QlOWqB-yQNrNlXD0KQ9IvQ';
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const style = () => `mapbox://styles/mapbox/${dark.matches ? 'dark' : 'light'}-v11`;
+  map = new mapboxgl.Map({ container: 'map', style: style(), bounds: bounds(), fitBoundsOptions: opts(),
+    cooperativeGestures: true, dragRotate: false, pitchWithRotate: false });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
+  dark.addEventListener('change', () => map.setStyle(style()));
+  sites.forEach((s, i) => { new mapboxgl.Marker({ element: s.pin }).setLngLat(s.at).addTo(map); s.pin.setAttribute('aria-label', `${i + 1}. ${s.name}`); });
+  let w = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; map.resize(); fit(); } });
+});
+</script>
+</body>
+</html>

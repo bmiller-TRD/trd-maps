@@ -1,0 +1,11 @@
+[
+  {"group":"paid","name":"1645 First Avenue","place":"Upper East Side","at":[-73.949876,40.77665],"figure":"$27.9 million","note":"Extell paid the Podolsky brothers this much in November for the building in the middle of its assemblage."},
+  {"group":"paid","name":"The Spiral","place":"66 Hudson Boulevard, Hudson Yards","at":[-73.99958,40.75523],"figure":"$25 million","note":"Two renters in the way of Tishman Speyer’s $3.2 billion tower settled for this sum."},
+  {"group":"paid","name":"215 West 84th Street","place":"Upper West Side","at":[-73.97682,40.78696],"figure":"Undisclosed sum","note":"The penthouse renter settled with developer Miki Naftali. The Henry now stands on the site."},
+  {"group":"fight","name":"985 Fifth Avenue","place":"Upper East Side","at":[-73.963159,40.777278],"figure":"At least two holdouts","note":"Eliot Spitzer plans a 26-unit condo building here. He won a key ruling in August; the tenants’ lawyer is appealing.","person":"Eliot Spitzer","photo":"photos/spitzer.jpg","credit":"Edmond J. Safra Center for Ethics, <a href=\"https://creativecommons.org/licenses/by/2.0/\" target=\"_blank\" rel=\"noopener\">CC BY 2.0</a>, cropped"},
+  {"group":"fight","name":"East 33rd Street","place":"Kips Bay","at":[-73.974711,40.74359],"figure":"One holdout","note":"A tenant left out of earlier buyouts is in litigation with Excel, which planned a 160-unit tower."},
+  {"group":"built","name":"The 74","place":"201 East 74th Street, Upper East Side","at":[-73.959331,40.771068],"figure":"Cantilevered","note":"Elad Group’s tower extends over old tenements."},
+  {"group":"built","name":"The Westly","place":"251 West 91st Street, Upper West Side","at":[-73.974367,40.791836],"figure":"Cantilevered","note":"Adam America and Northlink’s condo building hangs over a squat commercial building."},
+  {"group":"built","name":"Macy’s Herald Square","place":"Midtown","at":[-73.98814,40.75014],"figure":"Never sold","note":"A five-story building is wedged into a corner of the flagship store."},
+  {"group":"built","name":"30 Rockefeller Plaza","place":"Midtown","at":[-73.979598,40.759149],"figure":"Never sold","note":"A pair of low-rises flanks the tower."}
+]
